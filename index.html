@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https://i.ytimg.com https://yt3.googleusercontent.com; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Twinbladez | Streams · Playthroughs · Clips</title>
+<meta name="description" content="Twinbladez: gaming streams, playthroughs and clips. All my links in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05070d;
+    --panel: rgba(12, 17, 32, 0.72);
+    --panel-hover: rgba(22, 32, 60, 0.85);
+    --line: rgba(64, 120, 255, 0.18);
+    --blue: #2b6bff;
+    --blue-bright: #4d8bff;
+    --glow: rgba(43, 107, 255, 0.45);
+    --text: #f4f6fb;
+    --muted: #8b93a7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  /* ---------- Background: blurred banner art + grid + drifting light ---------- */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg); }
+  .bg .art {
+    position: absolute; inset: -60px;
+    background: center / cover no-repeat;
+    filter: blur(38px) saturate(1.4) brightness(0.45);
+    transform: scale(1.15); opacity: 0.85;
+  }
+  .bg .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(77,139,255,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,139,255,0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+  }
+  .bg .glow {
+    position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+    background: radial-gradient(circle, rgba(43,107,255,0.30), transparent 65%);
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  .bg .glow.one { top: -30vmax; left: -20vmax; }
+  .bg .glow.two { bottom: -35vmax; right: -25vmax; animation-delay: -13s;
+    background: radial-gradient(circle, rgba(120,60,255,0.18), transparent 65%); }
+  .bg .slash {
+    position: absolute; left: -20%; width: 140%; height: 2px; top: 35%;
+    background: linear-gradient(90deg, transparent, rgba(120,170,255,0.9), transparent);
+    box-shadow: 0 0 18px rgba(77,139,255,0.8);
+    transform: rotate(-18deg); opacity: 0;
+    animation: slash 9s ease-in-out infinite;
+  }
+  .bg .slash.b { top: 70%; transform: rotate(-18deg); animation-delay: -4.5s; }
+  .bg .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.75) 100%);
+  }
+  @keyframes drift { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+  @keyframes slash {
+    0%, 70% { opacity: 0; clip-path: inset(0 100% 0 0); }
+    78% { opacity: 1; clip-path: inset(0 0 0 0); }
+    90%, 100% { opacity: 0; clip-path: inset(0 0 0 100%); }
+  }
+  @media (prefers-reduced-motion: reduce) { .bg .glow, .bg .slash { animation: none; } .bg .slash { display: none; } }
+
+  /* ---------- Banner + profile ---------- */
+  .hero { max-width: 1100px; margin: 0 auto; position: relative; }
+  .banner {
+    width: 100%; aspect-ratio: 6.2 / 1; min-height: 120px;
+    background: #0a0f1d center / cover no-repeat;
+    border-radius: 0 0 22px 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    position: relative; overflow: hidden;
+  }
+  .banner::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 55%, rgba(5,7,13,0.85));
+  }
+  main { max-width: 600px; margin: 0 auto; padding: 0 18px 60px; text-align: center; }
+  .avatar {
+    width: 124px; height: 124px; border-radius: 50%;
+    margin: -62px auto 14px; position: relative; z-index: 2;
+    background: #0a0f1d center / cover no-repeat;
+    border: 4px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--blue), 0 0 32px var(--glow);
+  }
+  h1 {
+    font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400;
+    font-size: 54px; letter-spacing: 2px; line-height: 1;
+  }
+  h1 .accent { color: var(--blue-bright); text-shadow: 0 0 18px var(--glow); }
+  .tagline {
+    margin-top: 8px; font-size: 12px; font-weight: 600; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .tagline span { color: var(--blue-bright); margin: 0 8px; }
+  .bio { color: #b8bfd0; font-size: 15px; line-height: 1.55; margin: 16px auto 30px; max-width: 470px; }
+
+  .section-label {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin: 0 2px 12px;
+  }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  /* ---------- Latest video ---------- */
+  .video {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; cursor: pointer;
+    border-radius: 16px; overflow: hidden; background: #000;
+    border: 1px solid var(--line);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(43,107,255,0.08);
+    margin-bottom: 10px; display: block; text-decoration: none; color: inherit;
+  }
+  .video img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .video:hover img { transform: scale(1.03); }
+  .video::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.75), transparent 45%);
+  }
+  .play {
+    position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 74px; height: 74px; border-radius: 50%;
+    background: var(--blue); box-shadow: 0 0 0 8px rgba(43,107,255,0.25), 0 0 40px var(--glow);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s ease;
+  }
+  .video:hover .play { transform: translate(-50%, -50%) scale(1.08); }
+  .play svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
+  .new-badge {
+    position: absolute; z-index: 2; top: 14px; left: 14px;
+    background: var(--blue); color: #fff; font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; padding: 5px 10px; border-radius: 6px;
+  }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 3; }
+  .video-title {
+    text-align: left; font-weight: 600; font-size: 15px; margin: 0 4px 32px; color: var(--text);
+  }
+  .video-title small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 3px; }
+
+  /* ---------- Follower bar ---------- */
+  .stats, .links a { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .stats {
+    display: flex; background: var(--panel); border-radius: 14px;
+    border: 1px solid var(--line); margin-bottom: 32px; overflow: hidden;
+  }
+  .stat {
+    flex: 1; padding: 14px 4px; display: flex; flex-direction: column;
+    align-items: center; gap: 3px; color: inherit; text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat:hover { background: var(--panel-hover); }
+  .stat svg { width: 18px; height: 18px; fill: var(--blue-bright); }
+  .stat .num { font-family: "Bebas Neue", Impact, sans-serif; font-size: 28px; letter-spacing: 1px; line-height: 1; }
+  .stat .lbl { font-size: 11px; color: var(--muted); }
+
+  /* ---------- Link buttons ---------- */
+  .links { display: flex; flex-direction: column; gap: 12px; }
+  .links a {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--panel); color: var(--text); text-decoration: none;
+    padding: 16px 20px; border-radius: 14px; font-size: 15px; font-weight: 600;
+    border: 1px solid var(--line); position: relative; overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .links a::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--blue); opacity: 0; transition: opacity 0.15s ease;
+  }
+  .links a:hover {
+    transform: translateY(-2px); border-color: rgba(77,139,255,0.55);
+    box-shadow: 0 8px 26px rgba(43,107,255,0.18);
+  }
+  .links a:hover::before { opacity: 1; }
+  .links svg { width: 22px; height: 22px; flex-shrink: 0; fill: var(--blue-bright); }
+  .links .name { flex: 1; text-align: left; }
+  .links .handle { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .links svg.arrow { fill: var(--muted); width: 16px; height: 16px; }
+
+  footer { margin-top: 40px; font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+  @media (max-width: 520px) {
+    .banner { aspect-ratio: 3.2 / 1; border-radius: 0 0 16px 16px; }
+    h1 { font-size: 44px; }
+    .avatar { width: 104px; height: 104px; margin-top: -52px; }
+    .links .handle { display: none; }
+    .stat .lbl { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================================================
+     EDIT THIS SECTION — everything you'd want to change
+     ====================================================== -->
+<script>
+  const PROFILE = {
+    nameStart: "TWINBLAD",   // big title, first part
+    nameAccent: "3Z",        // big title, blue part
+    tagline: ["Streams", "Playthroughs", "Clips"],
+    bio: "Hey, I'm Scott, aka Twinbladez. Gameplay, epic (and sometimes hilarious) moments, original content and plenty of good vibes.",
+  };
+
+  // Your links, in the order they appear. "stat" puts its follower count in the bar.
+  const LINKS = [
+    { label: "YouTube",         handle: "@Twinblad3z",     icon: "youtube",   url: "https://www.youtube.com/@Twinblad3z",     stat: "youtube" },
+    { label: "YouTube · Plays", handle: "@twinbladeplays", icon: "youtube",   url: "https://www.youtube.com/@twinbladeplays", stat: "youtube_alt" },
+    { label: "Kick",            handle: "twinblad3z",      icon: "kick",      url: "https://kick.com/twinblad3z",             stat: "kick" },
+    { label: "Twitch",          handle: "twinblad3z",      icon: "twitch",    url: "https://www.twitch.tv/twinblad3z",        stat: "twitch" },
+    { label: "TikTok",          handle: "@twinblad3z",     icon: "tiktok",    url: "https://www.tiktok.com/@twinblad3z" },
+    { label: "Instagram",       handle: "@twinblad3z",     icon: "instagram", url: "https://www.instagram.com/twinblad3z" },
+    { label: "X",               handle: "@twin_bladez",    icon: "x",         url: "https://x.com/twin_bladez" },
+  ];
+</script>
+<!-- ================= END OF EDIT SECTION ================= -->
+
+<!-- The robot (scripts/update_stats.py) rewrites the block below every few hours.
+     You don't need to touch it. -->
+<script>
+const DATA = /*DATA-START*/{
+  "updated": "2026-12-06",
+  "avatar": "https://yt3.googleusercontent.com/bV7NoJQZHbK8XFwunHs-SVa9KZlx061INDiHJ7P9hGTnhluENlj4bSLBlsDuSGEDSAzpy4OeYQ=s400-c-k-c0x00ffffff-no-rj",
+  "banner": "https://yt3.googleusercontent.com/tRBK7yEnz4vbUG_Pu7OAt1_-Nk_gh9nCb6altktstsK4aqCXDajpSqofrXOzy8rQo_Q7wkSwug=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj",
+  "latest": {
+    "id": "ZYuZSqte2kQ",
+    "title": "So Much for a Clean Getaway | GTA 6",
+    "published": "2026-12-06"
+  },
+  "counts": {
+    "youtube": 58,
+    "youtube_alt": 1,
+    "kick": 25,
+    "twitch": 242
+  }
+}/*DATA-END*/;
+</script>
+
+<div class="bg" aria-hidden="true">
+  <div class="art" id="bgart"></div><div class="grid"></div>
+  <div class="glow one"></div><div class="glow two"></div>
+  <div class="slash"></div><div class="slash b"></div><div class="vignette"></div>
+</div>
+
+<div class="hero"><div class="banner" id="banner"></div></div>
+
+<main>
+  <div class="avatar" id="avatar" role="img" aria-label="Twinbladez"></div>
+  <h1 id="title"></h1>
+  <div class="tagline" id="tagline"></div>
+  <p class="bio" id="bio"></p>
+
+  <div class="section-label">Latest upload</div>
+  <a class="video" id="video" target="_blank" rel="noopener noreferrer">
+    <img id="thumb" alt="">
+    <span class="new-badge">NEW</span>
+    <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+  </a>
+  <div class="video-title" id="vtitle"></div>
+
+  <div class="section-label">Community</div>
+  <div class="stats" id="stats"></div>
+
+  <div class="section-label">Find me on</div>
+  <div class="links" id="links"></div>
+
+  <footer id="footer"></footer>
+</main>
+
+<script>
+  const ICONS = {
+    youtube:   '<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>',
+    tiktok:    '<path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.8V9.4a6.3 6.3 0 1 0 5.4 6.3V8.7a8.2 8.2 0 0 0 4.8 1.5V6.8a4.9 4.9 0 0 1-1-.1z"/>',
+    instagram: '<path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/>',
+    x:         '<path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.8 2.3h7l4.8 6.4 5.6-6.4zm-1.2 17.9h1.9L7.1 4.2H5.1l11.9 16z"/>',
+    twitch:    '<path d="M2.1 0 .5 4.2v17h5.8V24h3.3l3.1-3.1h4.7l6.3-6.3V0H2.1zm19.4 13.6-3.6 3.6h-5.8l-3.1 3.1v-3.1H4.2V2.1h17.3v11.5zM17.8 6.3v6.3h-2.1V6.3h2.1zm-5.8 0v6.3H9.9V6.3H12z"/>',
+    kick:      '<path d="M2 2h6v5h2V5h2V3h2V2h6v6h-2v2h-2v4h2v2h2v6h-6v-1h-2v-2h-2v-2H8v5H2V2z"/>',
+    link:      '<path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0z"/>',
+    arrow:     '<path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H5v12h12v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
+  };
+  const svg = (name, cls) => '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '>' + (ICONS[name] || ICONS.link) + '</svg>';
+  const $ = id => document.getElementById(id);
+
+  // Safety: only accept images from YouTube's own image server, and only a
+  // normal 11-character video ID, so nothing odd can ever be injected.
+  const safeImg = u => /^https:\/\/yt3\.googleusercontent\.com\/[\w\-=,.]+$/.test(u || "") ? u : "";
+  DATA.banner = safeImg(DATA.banner);
+  DATA.avatar = safeImg(DATA.avatar);
+  if (!/^[\w-]{11}$/.test((DATA.latest || {}).id || "")) DATA.latest = { id: "", title: "", published: "" };
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // Header: banner, icon, name, tagline, bio
+  $("banner").style.backgroundImage = "url('" + DATA.banner + "')";
+  $("bgart").style.backgroundImage = "url('" + DATA.banner + "')";
+  $("avatar").style.backgroundImage = "url('" + DATA.avatar + "')";
+  $("title").innerHTML = esc(PROFILE.nameStart) + '<span class="accent">' + esc(PROFILE.nameAccent) + "</span>";
+  $("tagline").innerHTML = PROFILE.tagline.map(esc).join("<span>/</span>");
+  $("bio").textContent = PROFILE.bio;
+
+  // Latest video: shows the thumbnail; clicking plays it right here on the
+  // live site, or opens YouTube if you're viewing the file on your computer.
+  const v = DATA.latest;
+  const thumb = $("thumb");
+  thumb.src = "https://i.ytimg.com/vi/" + v.id + "/maxresdefault.jpg";
+  thumb.onerror = () => { thumb.onerror = null; thumb.src = "https://i.ytimg.com/vi/" + v.id + "/hqdefault.jpg"; };
+  thumb.alt = v.title;
+  const video = $("video");
+  video.href = "https://www.youtube.com/watch?v=" + v.id;
+  $("vtitle").innerHTML = '<span></span><small></small>';
+  $("vtitle").querySelector("span").textContent = v.title;
+  $("vtitle").querySelector("small").textContent =
+    "Uploaded " + new Date(v.published).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  if (location.protocol.startsWith("http")) {
+    video.addEventListener("click", e => {
+      e.preventDefault();
+      video.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + v.id +
+        '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" ' +
+        'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="Latest video"></iframe>';
+    }, { once: true });
+  }
+
+  // Follower bar
+  function short(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".0", "") + "M";
+    if (n >= 1e4) return Math.round(n / 1e3) + "K";
+    if (n >= 1e3) return (n / 1e3).toFixed(1).replace(".0", "") + "K";
+    return String(n);
+  }
+  const shown = LINKS.filter(l => l.stat && Number.isFinite(DATA.counts[l.stat]));
+  shown.forEach(l => {
+    const a = document.createElement("a");
+    a.className = "stat"; a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.innerHTML = svg(l.icon) + '<div class="num">' + esc(short(Number(DATA.counts[l.stat]) || 0)) + '</div><div class="lbl"></div>';
+    a.querySelector(".lbl").textContent = l.label;
+    $("stats").appendChild(a);
+  });
+  if (!shown.length) $("stats").style.display = "none";
+
+  // Link buttons
+  LINKS.filter(l => /^https:\/\//.test(l.url)).forEach(l => {
+    const a = document.createElement("a");
+    a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.innerHTML = svg(l.icon) + '<span class="name"></span><span class="handle"></span>' + svg("arrow", "arrow");
+    a.querySelector(".name").textContent = l.label;
+    a.querySelector(".handle").textContent = l.handle || "";
+    $("links").appendChild(a);
+  });
+
+  $("footer").textContent = "© " + new Date().getFullYear() + " TWINBLADEZ";
+</script>
+</body>
+</html>

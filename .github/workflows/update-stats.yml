@@ -1,0 +1,30 @@
+name: Update latest video and follower counts
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # every 3 hours
+  workflow_dispatch:         # adds a "Run workflow" button so you can update any time
+
+# Least access needed: it can only change files in this repository.
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Pinned to an exact, verified version (v4.2.2) so it can't be swapped out
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: python3 scripts/update_stats.py
+      - name: Save changes
+        run: |
+          git config user.name "stats-bot"
+          git config user.email "stats-bot@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Update latest video and follower counts"
+          git push
