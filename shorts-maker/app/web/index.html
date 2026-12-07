@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shorts Maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --panel2:#1f232c; --line:#2a2f3a; --text:#e8eaf0; --dim:#9aa1ad;
+          --accent:#ff4655; --accent2:#3fa7ff; --ok:#3ecf8e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:18px; margin:0 12px 0 0; letter-spacing:.5px; }
+  header h1 span { color:var(--accent); }
+  header .grow { flex:1; }
+  button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font:inherit; cursor:pointer; }
+  button:hover { border-color:#4a5263; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.small { padding:3px 8px; font-size:12px; }
+  button:disabled { opacity:.5; cursor:default; }
+  input[type=text], input[type=number], input[type=password], textarea, select { background:#0c0e12; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; width:100%; }
+  .wrap { display:grid; grid-template-columns:280px 1fr; min-height:calc(100vh - 57px); }
+  aside { border-right:1px solid var(--line); padding:14px; background:var(--panel); }
+  aside h3 { margin:6px 0 10px; font-size:12px; text-transform:uppercase; color:var(--dim); letter-spacing:1px; }
+  .vid { padding:10px; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; cursor:pointer; background:var(--panel2); }
+  .vid.active { border-color:var(--accent); }
+  .vid .n { font-weight:600; word-break:break-all; }
+  .vid .s { color:var(--dim); font-size:12px; margin-top:3px; }
+  .bar { height:4px; background:#0c0e12; border-radius:2px; margin-top:6px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent2); }
+  main { padding:18px 22px 80px; }
+  .empty { color:var(--dim); padding:40px; text-align:center; border:1px dashed var(--line); border-radius:12px; }
+  .section { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:18px; }
+  .section h2 { margin:0 0 4px; font-size:16px; }
+  .hint { color:var(--dim); font-size:12px; }
+  .layout { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; margin-top:10px; }
+  .frame { position:relative; width:min(640px, 100%); user-select:none; }
+  .frame img { width:100%; display:block; border-radius:6px; }
+  .box { position:absolute; border:2px solid; cursor:move; }
+  .box span { position:absolute; left:0; top:-20px; font-size:11px; padding:1px 6px; border-radius:4px; color:#fff; white-space:nowrap; }
+  .box .h { position:absolute; width:14px; height:14px; right:-7px; bottom:-7px; background:#fff; border-radius:3px; cursor:nwse-resize; }
+  .box.cam { border-color:var(--accent); background:rgba(255,70,85,.12); } .box.cam span { background:var(--accent); }
+  .box.game { border-color:var(--accent2); background:rgba(63,167,255,.08); } .box.game span { background:var(--accent2); }
+  canvas#mock { width:162px; height:288px; border-radius:8px; border:1px solid var(--line); background:#000; }
+  .opts label { display:block; margin:6px 0; }
+  .clips { display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:14px; }
+  .clip { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .clip.on { border-color:var(--ok); box-shadow:0 0 0 1px var(--ok) inset; }
+  .clip video { width:100%; border-radius:6px; background:#000; aspect-ratio:16/9; }
+  .clip .top { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .rank { background:var(--accent); color:#fff; border-radius:6px; padding:1px 8px; font-weight:700; }
+  .clip .why { color:var(--dim); font-size:12px; margin:6px 0; }
+  .times { display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; margin:8px 0; font-size:13px; }
+  .times .btns { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+  .times b { min-width:62px; display:inline-block; text-align:center; font-variant-numeric:tabular-nums; }
+  .clip label.f { display:block; font-size:12px; color:var(--dim); margin-top:6px; }
+  .tick { display:flex; align-items:center; gap:6px; font-weight:600; cursor:pointer; margin-left:auto; }
+  .tick input { width:18px; height:18px; accent-color:var(--ok); }
+  .exportbar { position:fixed; bottom:0; left:280px; right:0; background:var(--panel); border-top:1px solid var(--line); padding:10px 22px; display:flex; gap:12px; align-items:center; z-index:4; }
+  .log { font:12px/1.4 Consolas, monospace; color:var(--dim); white-space:pre-wrap; max-height:160px; overflow:auto; background:#0c0e12; border-radius:6px; padding:8px; margin-top:8px; }
+  dialog { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:12px; width:min(680px, 95vw); padding:0; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  .dlg-h { padding:14px 18px; border-bottom:1px solid var(--line); font-weight:600; }
+  .dlg-b { padding:14px 18px; display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; max-height:70vh; overflow:auto; }
+  .dlg-b .full { grid-column:1/-1; }
+  .dlg-b label { font-size:12px; color:var(--dim); display:block; margin-bottom:3px; }
+  .dlg-f { padding:12px 18px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px; }
+  .err { color:#ff8a8a; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SHORTS <span>MAKER</span></h1>
+  <button onclick="post('/api/open-drop-folder')">Open drop folder</button>
+  <button onclick="post('/api/open-output-folder')">Open finished shorts</button>
+  <div class="grow"></div>
+  <span class="hint" id="ltStatus"></span>
+  <button onclick="openSettings()">Settings</button>
+</header>
+<div class="wrap">
+  <aside>
+    <h3>Recordings</h3>
+    <div id="videos"></div>
+    <div id="waiting"></div>
+    <h3 style="margin-top:18px">Grab a VOD from a link</h3>
+    <div class="row"><input type="text" id="url" placeholder="Paste a YouTube/Twitch link"><button onclick="grab()">Grab</button></div>
+    <h3 style="margin-top:18px">What it's doing</h3>
+    <div class="log" id="log"></div>
+  </aside>
+  <main id="main"><div class="empty">Drop a recording into the <b>Drop Footage Here</b> folder (button at the top).<br>It gets picked up automatically within a few seconds. Long recordings take a while to transcribe.</div></main>
+</div>
+<div class="exportbar" id="exportbar" style="display:none">
+  <button class="primary" id="exportBtn" onclick="doExport()">Export ticked clips</button>
+  <span id="exportStatus" class="hint"></span>
+  <div style="flex:1"></div>
+  <button onclick="refind()">Find moments again</button>
+</div>
+
+<dialog id="settings">
+  <div class="dlg-h">Settings</div>
+  <div class="dlg-b" id="settingsBody"></div>
+  <div class="dlg-f"><button onclick="settingsDlg.close()">Cancel</button><button class="primary" onclick="saveSettings()">Save</button></div>
+</dialog>
+
+<script>
+let state = null, current = null, detail = null, saveTimer = null;
+const $ = s => document.querySelector(s);
+const settingsDlg = $('#settings');
+const fmt = t => { t = Math.max(0, t); const m = Math.floor(t/60), s = (t%60); return `${m}:${s.toFixed(1).padStart(4,'0')}`; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(url, body) { const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})}); return r.json(); }
+
+async function refresh() {
+  try { state = await (await fetch('/api/state')).json(); } catch { return; }
+  const vids = state.videos;
+  $('#videos').innerHTML = vids.map(v => {
+    const busy = !['Ready','Error'].includes(v.status);
+    return `<div class="vid ${v.id===current?'active':''}" onclick="selectVideo('${v.id}')">
+      <div class="n">${esc(v.name)}</div>
+      <div class="s">${v.status==='Error' ? '<span class="err">Problem: '+esc(v.error)+'</span>' : esc(v.status)}${v.status==='Ready' ? ' · '+v.clip_count+' clips' : ''}${v.export ? ' · '+esc(v.export) : ''}</div>
+      ${busy ? `<div class="bar"><i style="width:${v.progress||0}%"></i></div>` : ''}
+    </div>`; }).join('') || '<div class="hint">Nothing yet.</div>';
+  $('#waiting').innerHTML = state.waiting.map(w => `<div class="vid"><div class="n">${esc(w)}</div><div class="s">Waiting to start</div></div>`).join('');
+  $('#log').textContent = state.log.join('\n'); $('#log').scrollTop = 1e9;
+  $('#ltStatus').textContent = state.lower_thirds_folder_found ? `${state.lower_thirds.length} lower thirds found` : 'Lower thirds folder not found (check Settings)';
+  if (!current && vids.length) { const r = vids.find(v => v.status==='Ready'); if (r) selectVideo(r.id); }
+  if (current) {
+    const v = vids.find(x => x.id === current);
+    if (v && detail && v.status !== detail.state.status) selectVideo(current);
+    if (v) { $('#exportStatus').innerHTML = v.export ? (v.export==='Done' ? 'Done! <a href="#" onclick="post(\'/api/video/'+current+'/open-output\');return false" style="color:var(--accent2)">Open folder</a>' : esc(v.export)) : ''; }
+  }
+}
+
+async function selectVideo(id) {
+  current = id;
+  detail = await (await fetch('/api/video/' + id)).json();
+  renderDetail();
+  refresh();
+}
+
+function renderDetail() {
+  const st = detail.state, clips = detail.clips;
+  if (st.status === 'Error') {
+    $('#main').innerHTML = `<div class="section"><h2>${esc(st.name)}</h2><p class="err">${esc(st.error)}</p><button onclick="post('/api/video/${st.id}/retry').then(refresh)">Try again</button></div>`;
+    $('#exportbar').style.display = 'none'; return;
+  }
+  if (st.status !== 'Ready') {
+    $('#main').innerHTML = `<div class="section"><h2>${esc(st.name)}</h2><p>${esc(st.status)}… ${st.progress||0}%</p><p class="hint">You can leave this running. Clips appear here when it's done.</p></div>`;
+    $('#exportbar').style.display = 'none'; return;
+  }
+  $('#exportbar').style.display = 'flex';
+  const lay = detail.layout;
+  $('#main').innerHTML = `
+    <div class="section">
+      <h2>${esc(st.name)}</h2>
+      <div class="hint">Moments picked by ${esc(st.picker||'')} · ${Math.round(st.duration/60)} min recording</div>
+      <div class="layout">
+        <div class="frame" id="frame"><img src="/file/${st.id}/frame.jpg" draggable="false" onload="drawMock()"></div>
+        <div>
+          <canvas id="mock" width="270" height="480"></canvas>
+          <div class="hint" style="text-align:center">Rough preview</div>
+        </div>
+        <div class="opts" style="max-width:260px">
+          <label><input type="checkbox" id="hasCam" ${lay.camera_box?'checked':''} onchange="toggleCam()"> This recording has my camera</label>
+          <div class="hint">Drag the <b style="color:var(--accent)">red box</b> over your camera and the <b style="color:var(--accent2)">blue box</b> over the gameplay you want to show. Drag the white corner to resize.</div>
+          <label style="margin-top:10px"><input type="checkbox" id="makeDefault"> Use this for future recordings too</label>
+          <div class="row" style="margin-top:8px"><button onclick="saveLayout()">Save layout</button><span id="laySaved" class="hint"></span></div>
+          <div class="row" style="margin-top:6px"><button class="small" onclick="resetGame()">Reset gameplay box</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="clips">${clips.map(clipCard).join('')}</div>`;
+  setupBoxes();
+  clips.forEach(c => setupClip(c));
+  updateExportBtn();
+}
+
+function clipCard(c) {
+  return `<div class="clip ${c.picked?'on':''}" id="card-${c.id}">
+    <div class="top"><span class="rank">#${c.rank}</span><span class="hint">${fmt(c.start)} → ${fmt(c.end)}</span>
+      <label class="tick"><input type="checkbox" ${c.picked?'checked':''} onchange="setField('${c.id}','picked',this.checked)"> Use it</label></div>
+    <video id="v-${c.id}" preload="metadata" src="/file/${current}/previews/${c.preview}"></video>
+    <div class="row" style="margin-top:6px"><button class="small" onclick="playClip('${c.id}')">▶ Play clip</button><button class="small" onclick="playEnd('${c.id}')">Play last 5s</button><span class="hint" id="len-${c.id}"></span></div>
+    <div class="why">${esc(c.why)}</div>
+    <div class="times">
+      <span>Start</span><div class="btns"><button class="small" onclick="nudge('${c.id}','start',-2)">−2s</button><button class="small" onclick="nudge('${c.id}','start',-0.5)">−½</button><b id="s-${c.id}"></b><button class="small" onclick="nudge('${c.id}','start',0.5)">+½</button><button class="small" onclick="nudge('${c.id}','start',2)">+2s</button></div>
+      <span>End</span><div class="btns"><button class="small" onclick="nudge('${c.id}','end',-2)">−2s</button><button class="small" onclick="nudge('${c.id}','end',-0.5)">−½</button><b id="e-${c.id}"></b><button class="small" onclick="nudge('${c.id}','end',0.5)">+½</button><button class="small" onclick="nudge('${c.id}','end',2)">+2s</button></div>
+    </div>
+    <label class="f">Title</label><input type="text" value="${esc(c.title)}" oninput="setField('${c.id}','title',this.value)">
+    <label class="f">Hashtags</label><input type="text" value="${esc(c.hashtags)}" oninput="setField('${c.id}','hashtags',this.value)">
+  </div>`;
+}
+
+function clip(id) { return detail.clips.find(c => c.id === id); }
+function setupClip(c) {
+  const v = $('#v-'+c.id);
+  v.addEventListener('loadedmetadata', () => { v.currentTime = c.start - c.preview_start; });
+  v.addEventListener('timeupdate', () => { const cc = clip(c.id); if (!v.paused && v.currentTime >= cc.end - cc.preview_start) v.pause(); });
+  updateTimes(c);
+}
+function updateTimes(c) {
+  $('#s-'+c.id).textContent = fmt(c.start); $('#e-'+c.id).textContent = fmt(c.end);
+  $('#len-'+c.id).textContent = `${(c.end-c.start).toFixed(1)}s long`;
+}
+function playClip(id) { const c = clip(id), v = $('#v-'+id); v.currentTime = c.start - c.preview_start; v.play(); }
+function playEnd(id) { const c = clip(id), v = $('#v-'+id); v.currentTime = Math.max(c.start, c.end - 5) - c.preview_start; v.play(); }
+function nudge(id, which, d) {
+  const c = clip(id), v = $('#v-'+id);
+  c[which] = Math.round((c[which] + d) * 100) / 100;
+  if (which === 'start') c.start = Math.max(0, Math.min(c.start, c.end - 3));
+  else c.end = Math.min(detail.state.duration, Math.max(c.end, c.start + 3));
+  updateTimes(c);
+  const inPreview = c.start >= c.preview_start && c.end <= c.preview_end;
+  if (inPreview) { v.currentTime = (which==='start' ? c.start : Math.max(c.start, c.end - 3)) - c.preview_start; v.play(); }
+  else $('#len-'+id).textContent += ' · preview updating, reload in a bit';
+  queueSave();
+}
+function setField(id, k, val) {
+  clip(id)[k] = val;
+  if (k === 'picked') { $('#card-'+id).classList.toggle('on', val); updateExportBtn(); }
+  queueSave();
+}
+function queueSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveClips, 600); }
+async function saveClips() {
+  clearTimeout(saveTimer);
+  await post('/api/video/'+current+'/clips', {clips: detail.clips.map(c => ({id:c.id, picked:c.picked, title:c.title, hashtags:c.hashtags, start:c.start, end:c.end}))});
+}
+function updateExportBtn() {
+  const n = detail.clips.filter(c => c.picked).length;
+  $('#exportBtn').textContent = `Export ${n} ticked clip${n===1?'':'s'}`; $('#exportBtn').disabled = n === 0;
+}
+async function doExport() {
+  await saveClips();
+  if (!detail.layout.camera_box && !confirm('No camera box is set, so these will be full-screen gameplay. Export anyway?')) return;
+  const r = await post('/api/video/'+current+'/export');
+  if (!r.ok) alert(r.error || 'Could not start export');
+  refresh();
+}
+async function refind() {
+  if (!confirm('Find moments again? This replaces the current list and any edits.')) return;
+  await post('/api/video/'+current+'/refind'); setTimeout(() => selectVideo(current), 800);
+}
+
+// ----- layout boxes -----
+function setupBoxes() {
+  const frame = $('#frame');
+  frame.querySelectorAll('.box').forEach(b => b.remove());
+  if (!detail.layout.gameplay_box) detail.layout.gameplay_box = null;
+  makeBox('game', 'Gameplay', detail.layout.gameplay_box || [0,0,1,1]);
+  if (detail.layout.camera_box) makeBox('cam', 'Camera', detail.layout.camera_box);
+}
+function makeBox(kind, label, b) {
+  const frame = $('#frame');
+  const el = document.createElement('div'); el.className = 'box ' + kind; el.dataset.kind = kind;
+  el.innerHTML = `<span>${label}</span><div class="h"></div>`;
+  frame.appendChild(el); place(el, b);
+  let mode = null, sx, sy, sb;
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    mode = e.target.classList.contains('h') ? 'size' : 'move';
+    sx = e.clientX; sy = e.clientY; sb = getBox(kind).slice();
+  });
+  el.addEventListener('pointermove', e => {
+    if (!mode) return;
+    const r = frame.getBoundingClientRect(), dx = (e.clientX - sx)/r.width, dy = (e.clientY - sy)/r.height;
+    let [x,y,w,h] = sb;
+    if (mode === 'move') { x = Math.min(Math.max(0, x+dx), 1-w); y = Math.min(Math.max(0, y+dy), 1-h); }
+    else { w = Math.min(Math.max(0.05, w+dx), 1-x); h = Math.min(Math.max(0.05, h+dy), 1-y); }
+    setBox(kind, [x,y,w,h]); place(el, [x,y,w,h]); drawMock();
+  });
+  el.addEventListener('pointerup', () => mode = null);
+}
+function place(el, [x,y,w,h]) { Object.assign(el.style, {left:x*100+'%', top:y*100+'%', width:w*100+'%', height:h*100+'%'}); }
+function getBox(kind) { return kind==='cam' ? detail.layout.camera_box : (detail.layout.gameplay_box || [0,0,1,1]); }
+function setBox(kind, b) { b = b.map(v => Math.round(v*10000)/10000); if (kind==='cam') detail.layout.camera_box = b; else detail.layout.gameplay_box = b; }
+function toggleCam() {
+  detail.layout.camera_box = $('#hasCam').checked ? [0.72, 0.62, 0.26, 0.34] : null;
+  setupBoxes(); drawMock();
+}
+function resetGame() { detail.layout.gameplay_box = null; setupBoxes(); drawMock(); }
+async function saveLayout() {
+  await post('/api/video/'+current+'/layout', {...detail.layout, make_default: $('#makeDefault').checked});
+  $('#laySaved').textContent = 'Saved';
+}
+function drawCover(ctx, img, box, dx, dy, dw, dh) {
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  let [x,y,w,h] = box; let sx = x*iw, sy = y*ih, sw = w*iw, sh = h*ih;
+  const target = dw/dh;
+  if (sw/sh > target) { const nw = sh*target; sx += (sw-nw)/2; sw = nw; } else { const nh = sw/target; sy += (sh-nh)/2; sh = nh; }
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+function drawMock() {
+  const c = $('#mock'), img = $('#frame img'); if (!c || !img || !img.complete) return;
+  const ctx = c.getContext('2d'), W = c.width, H = c.height; ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+  const game = detail.layout.gameplay_box || [0,0,1,1], cam = detail.layout.camera_box;
+  const share = (state && state.settings.camera_share) || 0.3;
+  if (cam) {
+    const ch = Math.round(H*share);
+    drawCover(ctx, img, cam, 0, 0, W, ch); drawCover(ctx, img, game, 0, ch, W, H-ch);
+    ctx.fillStyle = 'rgba(255,70,85,.85)'; ctx.fillRect(W*0.04, ch-14, W*0.92, 28);
+  } else {
+    drawCover(ctx, img, game, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,70,85,.85)'; ctx.fillRect(W*0.04, H*((state && state.settings.lower_third_top_when_no_camera) || 0.1), W*0.92, 28);
+  }
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Segoe UI'; ctx.textAlign = 'center';
+  ctx.fillText('lower thirds here', W/2, cam ? Math.round(H*share)+4 : H*((state && state.settings.lower_third_top_when_no_camera)||0.1)+18);
+}
+
+// ----- settings -----
+const FIELDS = [
+  ['clip_min_seconds','Shortest clip (seconds)','number'], ['clip_max_seconds','Longest clip (seconds)','number'],
+  ['clips_per_video','Clips to find per recording','number'], ['default_hashtags','Hashtags I always use','text'],
+  ['always_skip','Always skip moments that mention (one per line)','lines','full'],
+  ['use_claude','Let Claude pick the moments (needs an Anthropic API key, costs a few cents per recording)','check','full'],
+  ['anthropic_api_key','Anthropic API key (leave blank to use the built-in picker)','password','full'],
+  ['whisper_model','Transcription accuracy','select:tiny|base|small|medium|large-v3','',' (small = good and fast; large-v3 = best, slow without an NVIDIA card)'],
+  ['whisper_device','Use my graphics card for transcription','select:auto|cuda|cpu'],
+  ['audio_track','Audio track to use (0 = first)','number'], ['language','Language (en, or blank to auto-detect)','text'],
+  ['write_srt','Also save an .srt caption file next to each clip (for Premiere)','check','full'],
+  ['lower_thirds_on','Add my lower thirds','check'], ['lower_third_key','Lower third background','select:auto|none|black|green'],
+  ['lower_thirds_folder','Lower thirds folder','text','full'],
+  ['lower_third_first_at','First lower third starts at (seconds)','number'], ['lower_third_gap','Gap between lower thirds (seconds)','number'],
+  ['lower_third_width','Lower third width (0.5–1.0 of the screen)','number'], ['camera_share','Camera height (0.30 = top 30%)','number'],
+  ['drop_folder','Drop folder','text','full'], ['output_folder','Finished shorts folder','text','full'],
+  ['video_encoder','Video encoder','select:libx264|nvenc','',' (nvenc = faster on NVIDIA cards)'], ['quality_crf','Quality (lower = better, 18 is great)','number'],
+];
+function openSettings() {
+  const s = state.settings;
+  $('#settingsBody').innerHTML = FIELDS.map(([k, label, type, cls, extra]) => {
+    const v = s[k]; let input;
+    if (type === 'check') return `<div class="${cls||''}"><label style="color:var(--text);font-size:14px"><input type="checkbox" id="set-${k}" ${v?'checked':''}> ${label}</label></div>`;
+    if (type === 'lines') input = `<textarea id="set-${k}" rows="3">${esc((v||[]).join('\n'))}</textarea>`;
+    else if (type.startsWith('select:')) input = `<select id="set-${k}">${type.slice(7).split('|').map(o => `<option ${String(v)===o?'selected':''}>${o}</option>`).join('')}</select>`;
+    else input = `<input type="${type}" id="set-${k}" value="${esc(v ?? '')}" ${type==='number'?'step="any"':''}>`;
+    return `<div class="${cls||''}"><label>${label}${extra?'<span class="hint">'+extra+'</span>':''}</label>${input}</div>`;
+  }).join('');
+  settingsDlg.showModal();
+}
+async function saveSettings() {
+  const out = {};
+  for (const [k, , type] of FIELDS) {
+    const el = $('#set-'+k);
+    if (type === 'check') out[k] = el.checked;
+    else if (type === 'number') out[k] = Number(el.value);
+    else if (type === 'lines') out[k] = el.value.split('\n').map(x => x.trim()).filter(Boolean);
+    else out[k] = el.value;
+  }
+  await post('/api/settings', out); settingsDlg.close(); refresh();
+}
+async function grab() { const u = $('#url').value.trim(); if (!u) return; await post('/api/download', {url:u}); $('#url').value=''; refresh(); }
+
+refresh(); setInterval(refresh, 3000);
+</script>
+</body>
+</html>

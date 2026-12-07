@@ -1,0 +1,32 @@
+SHORTS MAKER - how to use
+=========================
+
+1. Double-click "Start Shorts Maker.bat".
+   The first time, it installs what it needs (5-15 minutes). After that it starts in seconds.
+   A black window opens (leave it open) and the review page opens in your browser.
+
+2. Put your weekend recordings in the "Drop Footage Here" folder
+   (or click "Open drop folder" on the review page). They get picked up by themselves.
+   You can also paste a YouTube/Twitch link in "Grab a VOD from a link".
+
+3. Wait. It transcribes what you said, listens for big reactions, and picks the best
+   30-60 second moments. Long recordings take a while, so go do something else.
+
+4. On the review page:
+   - First time per recording: tick "This recording has my camera", drag the red box over
+     your webcam and the blue box over the gameplay, then "Save layout".
+     Tick "Use this for future recordings too" so you only do it once.
+   - Play each clip, nudge the start/end, edit the title and hashtags, tick "Use it".
+   - Click "Export ticked clips". The finished shorts land in "Finished Shorts",
+     with an .srt caption file and a .txt with the title and hashtags next to each one.
+
+5. Captions are NOT burned in. Bring the .mp4 (and .srt if you want it) into Premiere.
+
+Settings (top right): clip length, how many clips, words to always skip, your hashtags,
+lower thirds folder, and whether Claude picks the moments.
+
+Claude picking moments (better picks) needs an Anthropic API key from console.anthropic.com
+(about a few cents per recording). Without a key it uses a built-in picker based on loud
+reactions and excited lines.
+
+To stop it: close the black window.
